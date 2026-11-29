@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    function isAdminOrManager() {
+      return isSignedIn() && userRole() in ['Super Admin', 'QC Manager'];
+    }
+    function isSupervisorOrAbove() {
+      return isSignedIn() && userRole() in ['Super Admin', 'QC Manager', 'QC Supervisor'];
+    }
+    function isAnalystOrAbove() {
+      return isSignedIn() && userRole() in ['Super Admin', 'QC Manager', 'QC Supervisor', 'Laboratory Analyst', 'QC Inspector'];
+    }
+
+    match /samples/{docId} {
+      allow read: if isSignedIn();
+      allow create, update: if isAnalystOrAbove();
+      allow delete: if isAdminOrManager();
+    }
+    match /labTests/{docId} {
+      allow read: if isSignedIn();
+      allow create, update: if isAnalystOrAbove();
+      allow delete: if isAdminOrManager();
+    }
+    match /productReleases/{docId} {
+      allow read: if isSignedIn();
+      allow create: if isSupervisorOrAbove();
+      allow update: if isAdminOrManager();
+      allow delete: if isAdminOrManager();
+    }
+    match /qualityStandards/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdminOrManager();
+    }
+    match /auditLogs/{docId} {
+      allow read: if isSupervisorOrAbove();
+      allow create: if isSignedIn();
+      allow update, delete: if false;
+    }
+    match /{document=**} {
+      allow read: if isSignedIn();
+      allow write: if isSupervisorOrAbove();
+    }
+  }
+}
