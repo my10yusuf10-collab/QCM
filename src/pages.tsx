@@ -1,4 +1,6 @@
 import {useState} from 'react'
+import {Link} from 'react-router-dom'
+import {useAuth} from './auth'
 import {useLiveQuery} from 'dexie-react-hooks'
 import {BarChart,Bar,XAxis,YAxis,Tooltip,ResponsiveContainer} from 'recharts'
 import * as XLSX from 'xlsx'
@@ -18,6 +20,7 @@ export function Dashboard(){
  {!s.length&&<button className="btn" onClick={seedDemo}>Muat data demo</button>}</div>}
 
 export function Samples(){
+ const {can}=useAuth()
  const s=useLiveQuery(()=>db.samples.toArray(),[])||[]
  const [q,setQ]=useState('');const [f,setF]=useState({product:'',batch:'',supplier:'',type:'Bahan Baku',note:''})
  const add=async()=>{if(!f.product.trim()||!f.batch.trim())return alert('Produk dan batch wajib diisi');
@@ -25,15 +28,15 @@ export function Samples(){
  const shown=s.filter(i=>JSON.stringify(i).toLowerCase().includes(q.toLowerCase()))
  const xl=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(shown),'Sampel');XLSX.writeFile(wb,'laporan-sampel.xlsx')}
  return <div className="space-y-4"><h1 className="text-xl font-semibold">Sample Management</h1>
- <div className="card grid md:grid-cols-5 gap-2">
+ {can('write')&&<div className="card grid md:grid-cols-5 gap-2">
  {(['product','batch','supplier','note'] as const).map(k=><input key={k} className="inp" placeholder={k} value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})}/>)}
  <select className="inp" value={f.type} onChange={e=>setF({...f,type:e.target.value})}><option>Bahan Baku</option><option>Produk Jadi</option></select>
- <button className="btn md:col-span-5" onClick={add}>Registrasi Sampel</button></div>
+ <button className="btn md:col-span-5" onClick={add}>Registrasi Sampel</button></div>}
  <div className="flex gap-2"><input className="inp" placeholder="Cari..." value={q} onChange={e=>setQ(e.target.value)}/><button className="btn" onClick={xl}>Excel</button></div>
  <div className="card overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-slate-500"><th>No</th><th>Produk</th><th>Batch</th><th>Status</th><th></th></tr></thead><tbody>
- {shown.map(i=><tr key={i.id} className="border-t"><td className="py-1">{i.no}</td><td>{i.product}</td><td>{i.batch}</td>
- <td><select className="inp !py-1" value={i.status} onChange={e=>db.samples.update(i.id!,{status:e.target.value as Status})}>{STATUSES.map(x=><option key={x}>{x}</option>)}</select></td>
- <td><button className="text-red-600 text-xs" onClick={()=>confirm('Hapus?')&&db.samples.delete(i.id!)}>Hapus</button></td></tr>)}</tbody></table></div></div>}
+ {shown.map(i=><tr key={i.id} className="border-t"><td className="py-1"><Link className="text-teal" to={`/samples/${i.id}`}>{i.no}</Link></td><td>{i.product}</td><td>{i.batch}</td>
+ <td><select className="inp !py-1" value={i.status} disabled={!can('write')} onChange={e=>db.samples.update(i.id!,{status:e.target.value as Status})}>{STATUSES.map(x=><option key={x}>{x}</option>)}</select></td>
+ <td>{can('standard')&&<button className="text-red-600 text-xs" onClick={()=>confirm('Hapus?')&&db.samples.delete(i.id!)}>Hapus</button>}</td></tr>)}</tbody></table></div></div>}
 
 const num=(v:string)=>v.trim()===''?NaN:Number(v.replace(',','.'))
 export function Calculators(){

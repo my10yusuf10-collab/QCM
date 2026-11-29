@@ -1,6 +1,6 @@
-# QC MASTER PRO (versi inti)
+# QC MASTER PRO (Tahap 2)
 Smart Laboratory. Accurate Results. Better Quality.
-Modul tersedia: Dashboard, Sampel (IndexedDB, Excel), kalkulator FFA/AV/Soxhlet (PDF, riwayat), PWA, deploy GitHub Pages.
+Tahap 2: login + role (lokal), Standar Mutu, Pengujian PASS/FAIL otomatis, detail sampel. Demo login: admin, manager, supervisor, analis, inspektor, viewer — password demo123. Login lokal ini bukan keamanan produksi.
 ## Upload ke GitHub
 1. Buat repo `QCM` di akun `my10yusuf10-collab`, upload isi folder ini ke branch `main`.
 2. Settings → Pages → Source: **GitHub Actions**.
