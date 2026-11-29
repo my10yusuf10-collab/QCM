@@ -1,0 +1,4 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+.inp{@apply w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal;}
+.btn{@apply bg-teal text-white rounded-lg px-4 py-2 text-sm font-medium hover:opacity-90;}
+.card{@apply bg-white rounded-xl shadow-sm border border-slate-200 p-4;}
